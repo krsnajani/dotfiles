@@ -25,8 +25,8 @@ style = "Regular"
 family = "SF Mono"
 style = "Regular"
 
-[window]
-decorations = "none"
+# [window]
+#$ decorations = "none"
 
 [window.padding]
 x = 15
