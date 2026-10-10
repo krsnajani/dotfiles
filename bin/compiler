@@ -37,6 +37,6 @@ case "${ext}" in
     sass) sassc -a "${file}" "${base}.css" ;;
     scad) openscad -o "${base}.stl" "${file}" ;;
     sent) setsid -f sent "${file}" 2> "/dev/null" ;;
-    tex) latexmk ;;
+    tex) latexmk -pdfxe ;;
     *) sed -n '/^#!/s/^#!//p; q' "${file}" | xargs -r -I % "${file}" ;;
 esac
