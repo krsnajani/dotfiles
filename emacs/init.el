@@ -1,4 +1,19 @@
-; UI Elements
+;; Environment for GUI launches -------------------------------------------  -*- lexical-binding: t; -*-
+;; Emacs.app opened from Spotlight/Finder inherits launchd's environment, not
+;; the shell's, so PATH is minimal (or unset). Seed PATH and exec-path so gcc,
+;; TeX, git, ripgrep, pdftotext etc. are visible from a GUI launch too.
+(let ((dirs '("/opt/homebrew/bin" "/opt/homebrew/sbin" "/usr/local/bin"
+              "/Library/TeX/texbin"))
+      (base (or (getenv "PATH") "/usr/bin:/bin:/usr/sbin:/sbin")))
+  (setenv "PATH" (mapconcat #'identity
+                            (append dirs (split-string base ":" t)) ":"))
+  (setq exec-path (parse-colon-path (getenv "PATH"))))
+
+;; libgccjit shells out to the GCC driver; point it at GCC's own runtime libs
+;; or native compilation dies with "ld: library 'emutls_w' not found".
+(setq native-comp-driver-options '("-B" "/opt/homebrew/opt/gcc/lib/gcc/16"))
+
+; UI Elements 
 (tool-bar-mode -1)
 (menu-bar-mode 1)
 (scroll-bar-mode -1)
@@ -19,10 +34,71 @@
   (package-refresh-contents))
 
 
-(add-to-list 'default-frame-alist '(background-color . "honeydew"))
+(load-theme 'doom-solarized-dark 1)
+
+(with-eval-after-load 'ox-latex
+  ;; 1. Set XeLaTeX as the default compiler
+  (setq org-latex-compiler "xelatex")
+
+  ;; 2. Set default author name
+  (setq org-export-with-author t)
+  (setq org-latex-default-author "Krishna Jani")
+
+  ;; 3. Register your custom article class
+  (add-to-list 'org-latex-classes
+               '("krishna-article"
+                 "\\documentclass[12pt]{article}
+                  \\usepackage[margin=1in]{geometry}
+                  \\usepackage{fontspec}
+                  \\setmainfont{Times New Roman}
+                  \\usepackage{graphicx}
+                  \\usepackage{longtable}
+                  \\usepackage{wrapfig}
+                  \\usepackage{rotating}
+                  \\usepackage{setspace}
+                  \\onehalfspacing
+                  \\usepackage[normalem]{ulem}
+                  \\usepackage{amsmath}
+                  \\usepackage{parskip}
+                  \\usepackage{amssymb}
+                  \\usepackage{capt-of}
+                  \\usepackage{hyperref}
+                  \\usepackage[style=oscola, backend=biber]{biblatex}
+                  \\addbibresource{/Users/krishnajani/Documents/Libib.bib}
+                  \\usepackage{csquotes}
+                  \\usepackage[british]{babel}
+                  \\setcounter{secnumdepth}{4}
+                  \\setcounter{tocdepth}{4}"
+                 ("\\section{%s}" . "\\section*{%s}")
+                 ("\\subsection{%s}" . "\\subsection*{%s}")
+                 ("\\subsubsection{%s}" . "\\subsubsection*{%s}")
+                 ("\\paragraph{%s}" . "\\paragraph*{%s}"))))
+
+
+
+(add-hook 'org-mode-hook #'org-modern-mode)
+(add-hook 'org-mode-hook #'org-indent-mode)
+(add-hook 'org-mode-hook #'flyspell-mode)     ; Enables spell checking
+(add-hook 'org-mode-hook #'visual-line-mode)
 
 
 (setq org-agenda-files '("~/Documents/agenda.org"))
+
+
+(gptel-make-openai "OpenRouter"               ;Any name you want
+  :host "openrouter.ai"
+  :endpoint "/api/v1/chat/completions"
+  :stream t
+  :key "REDACTED-OPENROUTER-KEY" ;can be a function that returns the key
+  :models '(openai/gpt-3.5-turbo
+            mistralai/mixtral-8x7b-instruct
+	    deepseek/deepseek-v4.1-flash
+            meta-llama/codellama-34b-instruct
+            codellama/codellama-70b-instruct
+            google/palm-2-codechat-bison-32k
+            google/gemini-pro))
+
+
 
 (use-package tex
   :ensure auctex
@@ -47,12 +123,18 @@
 
 ;; 1. Set the font for the current session (Normal GUI boot)
 (set-face-attribute 'default nil 
-                    :family "SF Mono" 
+                    :family "Noto Sans Mono" 
                     :height 120 
                     :weight 'normal)
 
+(set-face-attribute 'variable-pitch nil 
+                    :family "Times New Roman" 
+                    :height 120 
+                    :weight 'normal)
+
+
 ;; 2. Set the font for all future frames (Crucial for emacsclient / daemon)
-(add-to-list 'default-frame-alist '(font . "SF Mono-12"))
+(add-to-list 'default-frame-alist '(font . "Noto Sans Mono-12"))
 
 
 ;; To add Org files directly to HyRolo so they're searchable, customize this 
@@ -86,9 +168,14 @@
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(citar-bibliography '("/Users/krishnajani/Documents/Libib.bib"))
+ '(olivetti-body-width 100)
+ '(org-cite-global-bibliography '("/Users/krishnajani/Documents/Libib.bib"))
+ '(org-list-allow-alphabetical t)
  '(package-selected-packages
-   '(auctex citar consult edit-server ellama elpher gptel hyperbole magit
-	    vertico)))
+   '(auctex citar consult doom-themes edit-server ellama elpher fzf gptel
+	    hyperbole magit markdown-mode olivetti org-modern
+	    org-pdftools pdf-tools pink-bliss-uwu-theme theme-magic
+	    typst-ts-mode vertico vterm yasnippet)))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
