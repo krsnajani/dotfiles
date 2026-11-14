@@ -33,6 +33,19 @@
 (unless package-archive-contents
   (package-refresh-contents))
 
+(setq org-caldav-calendars
+      '((:url "http://archlinux:8084/cal.php/calendars/krishna"
+         :calendar-id "default"
+         :files ("/Users/Shared/inbox.org")
+         :inbox "/Users/Shared/inbox.org")))
+
+(setq org-icalendar-timezone "Asia/Kolkata")
+
+
+;; 4. Ensure Org  items (VTODO) are included in the sync
+(setq org-icalendar-include-todo 'all)
+(setq org-caldav-sync-todo t)
+
 
 (load-theme 'doom-solarized-dark 1)
 
@@ -59,12 +72,13 @@
                   \\onehalfspacing
                   \\usepackage[normalem]{ulem}
                   \\usepackage{amsmath}
+                  \\usepackage{tabularx}
                   \\usepackage{parskip}
                   \\usepackage{amssymb}
                   \\usepackage{capt-of}
                   \\usepackage{hyperref}
                   \\usepackage[style=oscola, backend=biber]{biblatex}
-                  \\addbibresource{/Users/krishnajani/Documents/Libib.bib}
+                  \\addbibresource{/Users/Shared/Libib.bib}
                   \\usepackage{csquotes}
                   \\usepackage[british]{babel}
                   \\setcounter{secnumdepth}{4}
@@ -82,7 +96,7 @@
 (add-hook 'org-mode-hook #'visual-line-mode)
 
 
-(setq org-agenda-files '("~/Documents/agenda.org"))
+(setq org-agenda-files '("/Users/Shared/agenda.org"))
 
 
 (gptel-make-openai "OpenRouter"               ;Any name you want
@@ -139,7 +153,7 @@
 
 ;; To add Org files directly to HyRolo so they're searchable, customize this 
 ;; variable:.
-(setq hyrolo-file-list '("~/Documents/HOME.org"))
+(setq hyrolo-file-list '("/Users/Shared/HOME.org"))
 
 ;; You'll probably need to set the face for HyRolo's word highlighting. I chose
 ;; purple with an underline:
@@ -169,13 +183,15 @@
  ;; If there is more than one, they won't work right.
  '(citar-bibliography '("/Users/krishnajani/Documents/Libib.bib"))
  '(olivetti-body-width 100)
+ '(org-agenda-files '("/Users/Shared/inbox.org"))
  '(org-cite-global-bibliography '("/Users/krishnajani/Documents/Libib.bib"))
  '(org-list-allow-alphabetical t)
  '(package-selected-packages
-   '(auctex citar consult doom-themes edit-server ellama elpher fzf gptel
-	    hyperbole magit markdown-mode olivetti org-modern
-	    org-pdftools pdf-tools pink-bliss-uwu-theme theme-magic
-	    typst-ts-mode vertico vterm yasnippet)))
+   '(auctex calfw calfw-org citar consult doom-themes edit-server ellama
+	    elpher fzf gptel hyperbole magit markdown-mode olivetti
+	    org-caldav org-modern org-pdftools pdf-tools
+	    pink-bliss-uwu-theme theme-magic typst-ts-mode vertico
+	    vterm yasnippet)))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
