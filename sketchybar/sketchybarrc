@@ -1,0 +1,55 @@
+#!/bin/bash
+
+PLUGIN_DIR="$HOME/.config/sketchybar/plugins"
+
+# Brogrammer (matching kitty current-theme.conf)
+BG="0xff131313"
+FG="0xffd6dae4"
+FOCUSED_BG="0xff1f1f1f"
+FOCUSED_BORDER="0xff2a84d2"
+
+sketchybar --bar \
+  position=top \
+  topmost=on \
+  height=28 \
+  color="$BG" \
+  blur_radius=0 \
+  shadow=off \
+  border_width=0 \
+  padding_left=8 \
+  padding_right=8 \
+  notch_width=180
+
+sketchybar --default \
+  icon.drawing=off \
+  label.font="LiterationMono Nerd Font Mono:Regular:13.0" \
+  label.color="$FG" \
+  label.padding_left=6 \
+  label.padding_right=6 \
+  background.corner_radius=0 \
+  background.height=22 \
+  background.drawing=off
+
+# Event-driven AeroSpace workspaces (1-9)
+sketchybar --add event aerospace_workspace_change
+
+for sid in 1 2 3 4 5 6 7 8 9; do
+  sketchybar --add item "space.$sid" left \
+    --subscribe "space.$sid" aerospace_workspace_change \
+    --set "space.$sid" \
+      label="$sid" \
+      background.color="$FOCUSED_BG" \
+      background.border_color="$FOCUSED_BORDER" \
+      background.border_width=1 \
+      click_script="/opt/homebrew/bin/aerospace workspace $sid" \
+      script="$PLUGIN_DIR/aerospace.sh $sid"
+done
+
+# Single combined i3status-style item (runs once every 5s)
+sketchybar --add item i3status right \
+  --set i3status \
+    update_freq=5 \
+    updates=on \
+    script="$PLUGIN_DIR/status.sh"
+
+sketchybar --update

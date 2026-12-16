@@ -1,6 +1,3 @@
-#+author: Krishna Jani
-
-
 * ~/.dotfiles
 
 I run a fairly simple system, primarily focused around Emacs and the terminal workflow. Most of these programs are command-line. Feel free to take what works. I don't intend for these to work on other systems, as long as they are operable on mine, I am content :)
@@ -16,6 +13,6 @@ I run a fairly simple system, primarily focused around Emacs and the terminal wo
 - Zathura = My pdf-reader of choice
 - nvim = The editor setup before I install Emacs
 
-I include the wallpapers I use for both configs; Sway and Hyprland, namely wall, and wall2. 
+I include the wallpapers I use for both configs; Sway and Hyprland, namely wall, and wall2.
 
 /*Build with Emacs, and Love. :) krsna*/

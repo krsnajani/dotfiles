@@ -1,38 +1,3 @@
-;;; init.el --- Emacs configuration -*- lexical-binding: t; -*-
-;;; Commentary:
-;;
-;; Rewritten around `use-package', which ships with Emacs (29+) and needs no
-;; installation of its own.  One declaration per package, placed in the
-;; section where that package's settings live.
-;;
-;; Four keywords do all the work here:
-;;
-;;   :ensure t   Install the package from MELPA/NonGNU if it is missing.  I
-;;               have deliberately *not* set `use-package-always-ensure',
-;;               because then built-in libraries (org, tex, ox-latex) would
-;;               be treated as elpa packages too.
-;;   :init       Code run immediately, before the package loads.  Every plain
-;;               top-level `setq' from the old file ended up here: the value
-;;               has to be in place before the package's `defcustom' is
-;;               evaluated, or the packaged default wins.
-;;   :config     Code run once the package has actually loaded -- anything
-;;               that calls the package's own functions.
-;;   :hook       `add-hook', written as (mode . function).
-;;
-;; `:defer t' keeps a package out of the startup path until a hook, a key or
-;; a command asks for it.  The three that are not deferred (doom-themes,
-;; vertico, gptel) have to be loaded at startup, because their effect is
-;; needed before the first keystroke.
-;;
-;; The `custom-set-variables' block at the end belongs to Customize.  Change
-;; those values through M-x customize, not by hand, or they will be rewritten.
-;;
-;;; Code:
-
-;; Environment for GUI launches -------------------------------------------
-;; Emacs.app opened from Spotlight/Finder inherits launchd's environment, not
-;; the shell's, so PATH is minimal (or unset). Seed PATH and exec-path so gcc,
-;; TeX, git, ripgrep, pdftotext etc. are visible from a GUI launch too.
 
 (let ((dirs '("/opt/homebrew/bin" "/opt/homebrew/sbin" "/usr/local/bin"
               "/Library/TeX/texbin"))
@@ -50,9 +15,9 @@
 ;; Plain calls, not `use-package': these switch built-in global minor modes
 ;; that are already available, so there is nothing to declare or defer.
 (tool-bar-mode -1)
-(menu-bar-mode 1)
+(menu-bar-mode -1)
 (scroll-bar-mode -1)
-
+(tooltip-mode -1)
 
 ;;; Package system --------------------------------------------------------
 (require 'package)
@@ -76,31 +41,50 @@
 ;; Let imenu (and `consult-imenu') jump straight to any declaration below.
 (setq use-package-enable-imenu-support t)
 
+;;; MEOW ---------------------------------------------------------------
+
+(global-visual-line-mode)
 
 ;;; Theme and typefaces ---------------------------------------------------
+
 (use-package doom-themes
-  :ensure t
-  :config
+  :ensure t)
   ;; doom-solarized-dark-theme.el lives in this directory as a local variant
   ;; of the packaged file.  `custom-theme-directory' is ~/.emacs.d and sits
   ;; on `custom-theme-load-path', so the local copy shadows the elpa one.
-  (load-theme 'doom-solarized-dark t))
+ ; (load-theme 'doom-solarized-dark t))
 
 ;; Set faces *after* the theme: `load-theme' re-sets faces, so a font set
 ;; before it would be overwritten at startup.
+
+;; frames created after startup (emacsclient, --daemon) do not inherit the two
+;; calls above; `default-frame-alist' covers those.
+
+
+(use-package ef-themes
+  :ensure t)
+  ;:config
+  ;(load-theme 'ef-duo-dark 1))
+
+(use-package au-themes
+  :ensure t)
+;  :config
+;  (load-theme 'au-pluvia-day 1))
+
+
+(load-theme 'modus-vivendi 1)
+
+
 (set-face-attribute 'default nil
-                    :family "Noto Sans Mono"
-                    :height 120
+                    :family "Hack Nerd Font"
+                    :height 130
                     :weight 'normal)
 
 (set-face-attribute 'variable-pitch nil
-                    :family "Times New Roman"
+                    :family "Fira Sans"
                     :weight 'normal)
 
-;; Frames created after startup (emacsclient, --daemon) do not inherit the two
-;; calls above; `default-frame-alist' covers those.
-(add-to-list 'default-frame-alist '(font . "Noto Sans Mono-12"))
-
+(add-to-list 'default-frame-alist '(font . "Hack Nerd Font-12"))
 
 ;;; Completion ------------------------------------------------------------
 (use-package vertico
@@ -108,10 +92,7 @@
   :config
   (vertico-mode 1))
 
-;; Word order should not matter in a completion prompt: "jani dignity" has to
-;; find JaniDignity2024.  The `basic' fallback keeps prefix completion working
-;; where orderless has nothing to bite on; files keep partial-completion so
-;; that /Users/kri still completes.
+
 (use-package orderless
   :ensure t
   :init
@@ -124,8 +105,9 @@
   :bind (:map minibuffer-local-map ("M-A" . marginalia-cycle))
   :init (marginalia-mode 1))
 
-;; Not about completion as such, but `consult-buffer' has no "File" source
+;; Not about completion as such, but `consult-buffer` has no "File" source
 ;; without recentf, and minibuffer history dies at exit without savehist.
+
 (use-package recentf
   :init (recentf-mode 1)
   :custom (recentf-max-saved-items 200))
@@ -231,7 +213,7 @@
                  "\\documentclass[12pt]{article}
                   \\usepackage[margin=1in]{geometry}
                   \\usepackage{fontspec}
-                  \\setmainfont{Times New Roman}
+                  \\setmainfont{Palatino}
                   \\usepackage{graphicx}
                   \\usepackage{longtable}
                   \\usepackage{wrapfig}
@@ -256,20 +238,6 @@
                  ("\\subsubsection{%s}" . "\\subsubsection*{%s}")
                  ("\\paragraph{%s}" . "\\paragraph*{%s}"))))
 
-(use-package org-caldav
-  :ensure t
-  :defer t
-  :init
-  (setq org-caldav-calendars
-        '((:url "http://archlinux:8084/cal.php/calendars/krishna"
-           :calendar-id "default"
-           :files ("/Users/Shared/inbox.org")
-           :inbox "/Users/Shared/inbox.org")))
-
-  ;; Sync VTODO entries as well as events.
-  (setq org-icalendar-include-todo 'all)
-  (setq org-caldav-sync-todo t)
-  (setq org-icalendar-timezone "Asia/Kolkata"))
 
 
 ;;; LaTeX (AUCTeX) -------------------------------------------------------
@@ -313,12 +281,44 @@
   (remove-hook 'hyrolo-edit-hook #'hyrolo-edit-date))
 
 
+;;; Dictation -------------------------------------------------------------
+;; `dictation.el' sits beside this file; ~/.emacs.d is a symlink into the
+;; dotfiles repo, so `user-emacs-directory' is the place to look for it.
+(add-to-list 'load-path user-emacs-directory)
+(require 'dictation)
+
+;; The everyday case: one key, no menu.  It works in LaTeX buffers too, since
+;; dictation arrives there as well.
+(keymap-global-set "C-c d" #'dictation-pipeline)
+
+(add-to-list 'dictation-spoken-markup '("org heading" . "\n\n* "))
+(add-to-list 'dictation-spoken-markup '("org subheading" . "\n\n** "))
+(add-to-list 'dictation-spoken-markup '("org bullet" . "\n- "))
+(add-to-list 'dictation-spoken-markup '("high court" . "High Court "))
+(add-to-list 'dictation-spoken-markup '("court" . "Court "))
+
+;; The menu, for when the shape of the passage is not obvious: `C-.' on the
+;; dictated region, then D.  (`fset' so that the symbol behaves as a prefix
+;; map, the way embark does with its own sub-maps.)
+(defvar-keymap dictation-actions-map
+  :doc "Actions on a dictated region."
+  "d" #'dictation-pipeline
+  "c" #'dictation-italicise-cases
+  "p" #'dictation-case-italics-preview
+  "n" #'dictation-list)
+(fset 'dictation-actions-map dictation-actions-map)
+(with-eval-after-load 'embark
+  (keymap-set embark-region-map "D" 'dictation-actions-map))
+
+
 ;;; Declared but not configured -------------------------------------------
 ;; Installed packages with no settings of their own yet.  They are listed so
 ;; that a rebuild of the elpa tree installs them and so that this file is a
 ;; full manifest: anything with real configuration gets its own block above.
 (use-package calfw :ensure t :defer t)
-(use-package calfw-org :ensure t :defer t)
+(use-package calfw-org :ensure t
+  :config
+  (require 'calfw-org))
 (use-package citar :ensure t :defer t)    ; bibliography vars live in Custom
 (use-package consult :ensure t :defer t)
 (use-package elpher :ensure t :defer t)
@@ -331,6 +331,70 @@
 (use-package vterm :ensure t :defer t)
 (use-package yasnippet :ensure t :defer t)
 
+;;; Just quality of life stuff --------------------------------------------
+					
+
+(defun kj/kill-buffer ()
+  (interactive)
+  (kill-buffer (current-buffer)))
+
+(defun kj/event ()
+  (interactive)
+  (let ((name (read-string "Enter Name: "))
+	(date (org-read-date))
+	(tag (read-string "Tag? "))
+	(file "/Users/Shared/inbox.org"))
+    (write-region
+     (format "\n* %s :%s: \nSCHEDULED: <%s>" name tag date) nil file t)
+    (message "Added %s on %s to %s" name date file)
+    ))
+
+
+(defun kj/new-project ()
+  (interactive)
+  (let ((name (read-string "Enter Name: "))
+	(tag (read-string "Tag? ")))
+    (make-directory (format "~/tax-kb/projects/%s" name))
+    (write-region
+     (format "* %s :%s:" name tag) nil (format "~/tax-kb/projects/%s/index.org" name) t)
+    (find-file (format "~/tax-kb/projects/%s/index.org" name))))
+
+  
+  
+  
+(keymap-global-set "C-c e" #'kj/event)
+(keymap-global-set "M-SPC" #'execute-extended-command)
+(keymap-global-set "C-c a" #'calfw-org-open-calendar)
+(keymap-global-set "C-c w k" #'kill-buffer-and-window)
+(keymap-global-set "C-x k" #'kj/kill-buffer)
+(keymap-global-set "C-c w s" #'split-window-right)
+(keymap-global-set "C-c w w" #'eww)
+(keymap-global-set "C-c c" #'org-capture)
+(keymap-global-set "C-d" #'delete-region)
+
+;; Denote  -------------------------------------------------------------------
+
+(use-package denote
+  :ensure t
+  :hook (dired-mode . denote-dired-mode)
+  :bind
+  (("C-c n n" . denote)
+   ("C-c n r" . denote-rename-file)
+   ("C-c n l" . denote-link)
+   ("C-c n b" . denote-backlinks)
+   ("C-c n d" . denote-dired)
+   ("C-c n g" . denote-grep))
+  :config
+  (setq denote-directory (expand-file-name "/Users/Shared/LexRex"))
+
+  ;; Automatically rename Denote buffers when opening them so that
+  ;; instead of their long file name they have, for example, a literal
+  ;; "[D]" followed by the file's title.  Read the docstring of
+  ;; `denote-rename-buffer-format' for how to modify this.
+  (denote-rename-buffer-mode 1))
+
+
+
 
 ;;; Customize -------------------------------------------------------------
 (custom-set-variables
@@ -339,20 +403,49 @@
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(citar-bibliography '("/Users/krishnajani/Documents/Libib.bib"))
+ '(custom-safe-themes
+   '("0d14991555e30c4e5719a6b4108b82eec529b4620663caafd6c61d69a7cb7824"
+     "cc8e6619a14298073d987046081c541b8b3854a6446497bdc254c3fad065cc30"
+     default))
+ '(elfeed-feeds
+   '("https://www.youtube.com/feeds/videos.xml?channel_id=UC1tV5SjRyejRGeHAaMGYSsQ"))
  '(line-spacing '(0.12 . 0.12))
  '(olivetti-body-width 100)
  '(org-agenda-files '("/Users/Shared/inbox.org"))
+ '(org-capture-templates
+   '(("m" "Medical Law" entry (file "/Users/Shared/medical.org")
+      "* %t\12")
+     ("c" "Quick Capture to Org" plain
+      (file "/Users/Shared/letterbox.org") "* ")
+     ("t" "TODO" entry (file "/Users/Shared/inbox.org")
+      "* TODO %^{Task Name} %^{Tag}g\12DEADLINE: %^{Deadline: }t")
+     ("d" "Event" entry (file "/Users/Shared/inbox.org")
+      "* %^{Event} %^{Tag}g\12SCHEDULED: %^{Scheduled}T")
+     ("l" "Timelog" entry (file "/Users/Shared/letterbox.org")
+      "* %t\12** %T")))
  '(org-cite-global-bibliography '("/Users/krishnajani/Documents/Libib.bib"))
+ '(org-fold-core-style 'overlays)
  '(org-list-allow-alphabetical t)
+ '(package-archives
+   '(("gnu" . "https://elpa.gnu.org/packages/")
+     ("nongnu" . "https://elpa.nongnu.org/nongnu/")
+     ("melpa" . "https://melpa.org/packages/")))
  '(package-selected-packages
-   '(auctex battery-notifier calfw calfw-org citar consult doom-themes
-	    edit-server ellama elpher fzf gptel hyperbole magit
-	    markdown-mode olivetti org-caldav org-modern org-pdftools
-	    pdf-tools pink-bliss-uwu-theme simple-modeline theme-magic
-	    typst-ts-mode vertico vterm yasnippet))
+   '(anti-zenburn-theme au-themes auctex battery-notifier calfw calfw-org
+			citar consult consult-denote denote
+			doom-themes edit-server ef-themes elfeed
+			elfeed-tube ellama elpher fzf ghostel gptel
+			hyperbole kkp ledger-mode magit markdown-mode
+			notmuch olivetti org-caldav org-modern
+			org-pdftools pdf-tools pimacs
+			pink-bliss-uwu-theme sexy-monochrome-theme
+			simple-modeline theme-magic typst-ts-mode
+			vertico vterm yasnippet))
  '(package-vc-selected-packages
    '((whisper :url "https://github.com/natrys/whisper.el" :branch
-	      "master"))))
+	      "master")))
+ '(smtpmail-smtp-server "posteo.de")
+ '(smtpmail-smtp-service 25))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.

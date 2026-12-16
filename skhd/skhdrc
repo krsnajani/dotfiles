@@ -3,14 +3,12 @@
 # ==========================================
 
 # $mod + Return -> Alacritty
-alt + shift - return : open -na "/Applications/Alacritty.app"
+alt + shift - return : open -na "/Applications/kitty.app"
 
 # $mod + q -> Kill/close window
 alt - q : yabai -m window --close
 
 # $mod + d / $mod + Space -> choose launcher
-alt - d     : ~/.config/yabai/launcher.sh
-alt - space : ~/.config/yabai/file_launcher.sh
 alt + shift - q : pid=$(yabai -m query --windows --window | jq -r '.pid') && [ "$pid" != "null" ] && kill "$pid"
 # $mod + w -> Zen Browser
 alt + shift - w : open -a "Firefox" 2>/dev/null || open -a "Zen"
