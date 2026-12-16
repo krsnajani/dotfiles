@@ -1,18 +1,79 @@
 * ~/.dotfiles
 
-I run a fairly simple system, primarily focused around Emacs and the terminal workflow. Most of these programs are command-line. Feel free to take what works. I don't intend for these to work on other systems, as long as they are operable on mine, I am content :)
+Configuration files for one person, several machines and rather too many window managers. The
+centre of gravity is Emacs. Everything else exists to get out of Emacs' way.
 
-** List of Programs
-- Sway, Hyprland = Used interchangeably as the prefered window manager. I almost exclusively run Wayland since 2022
-- Emacs
-- Foot = Preferred terminal on Wayland
-- Alacritty = For when I need to use X11
-- i3-gaps = For older thinkpads, which dont have awesome Wayland support
-- lf = A wonderful file manager in Go, second-best after Dired
-- Waybar = A bar that I recently began to daily drive since hopping to Hyprland
-- Zathura = My pdf-reader of choice
-- nvim = The editor setup before I install Emacs
+The Mac is what runs daily now, so that is the part worth reading. The Linux configs stay in the
+repository because the older ThinkPads still come out and because throwing away a working Sway
+setup would be a small tragedy.
 
-I include the wallpapers I use for both configs; Sway and Hyprland, namely wall, and wall2.
+* How it is wired
+
+Plain symlinks, no stow. The =~/.config= trees point into this repository, except where noted.
+
+| In $HOME               | Points at                   |
+|------------------------+-----------------------------|
+| =~/.emacs.d=           | =emacs/=                    |
+| =~/.config/alacritty=  | =alacritty/=                |
+| =~/.config/lf=         | =lf/=                       |
+| =~/.config/sketchybar= | =sketchybar/=               |
+| =~/.config/skhd=       | =skhd/=                     |
+| =~/.config/yabai=      | =yabai/=                    |
+
+
+* The Mac
+
+- *AeroSpace* = Tiling window manager, workspaces 1 to 9, config at =~/.aerospace.toml=. It
+  replaced yabai and skhd, whose configs remain for reference and for the odd experiment.
+- *sketchybar* = The bar. Workspace items are driven by an =aerospace_workspace_change= event,
+  status items by =plugins/status.sh=. Everything is Brogrammer, to match kitty.
+- *Emacs* = See below.
+- *lf* = File manager, always the first thing I install.
+- *Alacritty, iTerm colours* = Kept here. The daily terminal (kitty, sometimes Ghostty) lives
+  outside this repository.
+
+* Emacs
+
+=emacs/= is =~/.emacs.d=, so =init.el= is the whole story apart from =early-init.el=,
+=dictation.el= and the LaTeX and org snippets.
+
+Vanilla Emacs with =use-package=, not a distribution. Native compilation is on, pointed at Homebrew
+GCC. The reading of it, roughly:
+
+- *Completion* = vertico, orderless, marginalia, consult and embark, with =consult-imenu= wired to
+  every declaration in =init.el=.
+- *Editing* = meow for modal editing, flyspell, yasnippet.
+- *Writing* = org with org-modern, LaTeX export through =ox-latex=, citar over the Zotero library,
+  pdf-tools, olivetti for prose, denote for notes, calfw and calfw-org for the calendar.
+- *Work* = magit, wgrep, vterm, elpher, elfeed.
+
+* The Linux machines
+
+Kept current enough to be useful, not kept current enough to be pretty.
+
+- *Sway* and *Hyprland* = Interchangeable, depending on the laptop. Wayland since 2022.
+- *River* = When I wanted something smaller.
+- *Foot* = Terminal on Wayland.
+- *Waybar*, *i3status* = Bars for the above.
+- *Alacritty* = For X11 and for the Mac.
+- *Zathura* = PDF reader, and the reason I keep a Linux partition at all.
+- *i3-gaps* = The old ThinkPads, which do not do Wayland well.
+- *nvim* = What I install before Emacs, on a fresh machine.
+
+* bin
+
+- =compiler= = Compiles or runs the current file by extension, for TeX, groff, org, Markdown and
+  assorted scripts. Invoked from the editor.
+- =shv= = A small note-search and capture script over a folder of Markdown, fzf in front of it.
+
+* Odds and ends
+
+- =PRINTER.scpt= = AppleScript that takes a PDF, converts it to A4 through Ghostscript, and sends
+  the odd pages to the printer.
+- =walls/= and =wall.png= = Wallpapers for the Wayland and Mac setups.
+- =iterm/brogrammer.itermcolors= = The colour scheme the rest of the machine imitates.
+- =.gitmodules= = An emacs-git AUR submodule, a leftover from the Arch days.
+
+Feel free to take what works. I make no promises about other people's systems, only about mine.
 
 /*Build with Emacs, and Love. :) krsna*/
