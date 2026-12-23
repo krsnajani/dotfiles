@@ -52,7 +52,7 @@
   ;; doom-solarized-dark-theme.el lives in this directory as a local variant
   ;; of the packaged file.  `custom-theme-directory' is ~/.emacs.d and sits
   ;; on `custom-theme-load-path', so the local copy shadows the elpa one.
- ; (load-theme 'doom-solarized-dark t))
+  ;;(load-theme 'doom-solarized-dark t))
 
 ;; Set faces *after* the theme: `load-theme' re-sets faces, so a font set
 ;; before it would be overwritten at startup.
@@ -72,19 +72,23 @@
 ;  (load-theme 'au-pluvia-day 1))
 
 
-(load-theme 'modus-vivendi 1)
+;; Local themes live here; keep this before `load-theme'.
+(add-to-list 'custom-theme-load-path
+             (expand-file-name "themes/" user-emacs-directory))
+
+(load-theme 'honeydew t)
 
 
 (set-face-attribute 'default nil
-                    :family "Hack Nerd Font"
+                    :family "OpenMono"
                     :height 130
                     :weight 'normal)
 
 (set-face-attribute 'variable-pitch nil
-                    :family "Fira Sans"
+                    :family "Optima"
                     :weight 'normal)
 
-(add-to-list 'default-frame-alist '(font . "Hack Nerd Font-12"))
+(add-to-list 'default-frame-alist '(font . "OpenMono-13"))
 
 ;;; Completion ------------------------------------------------------------
 (use-package vertico
@@ -360,7 +364,10 @@
     (find-file (format "~/tax-kb/projects/%s/index.org" name))))
 
   
-  
+(defun kj/fzf ()
+  (interactive)
+  (cd "/Users/Shared/")
+  (fzf))
   
 (keymap-global-set "C-c e" #'kj/event)
 (keymap-global-set "M-SPC" #'execute-extended-command)
@@ -393,6 +400,9 @@
   ;; `denote-rename-buffer-format' for how to modify this.
   (denote-rename-buffer-mode 1))
 
+;;; Dired --------------------------------------------------
+
+(add-hook 'dired-mode-hook #'dired-hide-details-mode)
 
 
 
@@ -407,6 +417,7 @@
    '("0d14991555e30c4e5719a6b4108b82eec529b4620663caafd6c61d69a7cb7824"
      "cc8e6619a14298073d987046081c541b8b3854a6446497bdc254c3fad065cc30"
      default))
+ '(diary-file "~/.diary")
  '(elfeed-feeds
    '("https://www.youtube.com/feeds/videos.xml?channel_id=UC1tV5SjRyejRGeHAaMGYSsQ"))
  '(line-spacing '(0.12 . 0.12))
@@ -434,10 +445,10 @@
    '(anti-zenburn-theme au-themes auctex battery-notifier calfw calfw-org
 			citar consult consult-denote denote
 			doom-themes edit-server ef-themes elfeed
-			elfeed-tube ellama elpher fzf ghostel gptel
-			hyperbole kkp ledger-mode magit markdown-mode
-			notmuch olivetti org-caldav org-modern
-			org-pdftools pdf-tools pimacs
+			elfeed-tube ellama elpher fzf ghostel go-mode
+			gptel hyperbole kkp ledger-mode magit
+			markdown-mode notmuch olivetti org-caldav
+			org-modern org-pdftools pdf-tools pimacs
 			pink-bliss-uwu-theme sexy-monochrome-theme
 			simple-modeline theme-magic typst-ts-mode
 			vertico vterm yasnippet))
@@ -446,12 +457,9 @@
 	      "master")))
  '(smtpmail-smtp-server "posteo.de")
  '(smtpmail-smtp-service 25))
-(custom-set-faces
- ;; custom-set-faces was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- )
+;; Face colours are managed by the honeydew theme loaded above.  Font
+;; attributes are set in the "Theme and typefaces" section.  Do not add a
+;; Custom `default' face override here: it would replace the theme's colours.
 
 (provide 'init)
 ;;; init.el ends here

@@ -42,6 +42,13 @@ GCC. The reading of it, roughly:
 
 - *Completion* = vertico, orderless, marginalia, consult and embark, with =consult-imenu= wired to
   every declaration in =init.el=.
+- *Theme* = =themes/honeydew-theme.el=, a local light theme built around honeydew
+  =#F0FFF0=. Dark green text, deeper syntax colours and mint surfaces cover Org,
+  Markdown, diff/Magit and the completion stack. The palette was checked against
+  WCAG 2.2 contrast targets. Completion selections use a light surface and green
+  outline so Orderless matches and Marginalia annotations remain legible; ordinary
+  regions keep the darker green selection. =init.el= adds =emacs/themes/= to
+  =custom-theme-load-path= and loads =honeydew=.
 - *Editing* = meow for modal editing, flyspell, yasnippet.
 - *Writing* = org with org-modern, LaTeX export through =ox-latex=, citar over the Zotero library,
   pdf-tools, olivetti for prose, denote for notes, calfw and calfw-org for the calendar.
